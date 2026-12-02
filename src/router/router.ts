@@ -21,6 +21,7 @@ import ProfileBar from "@/components/ProfileBar.vue";
 import Table from "@/components/Table.vue";
 import selectTree from "@/container/selectTree/selectTree.vue";
 import CertificateGeneratorPDF from "@/components/tools/CertificateGeneratorPDF.vue";
+import PsychogramGenerator from "@/components/tools/PsychogramGenerator.vue";
 import EmployeeSummaryUnitCategory from "@/components/references/dashboard/EmployeeSummaryUnitCategory.vue";
 import PerformanceIndividu from "@/components/performance/PerformanceIndividu.vue";
 import DashboardPerformance from "@/components/performance/DashboardPerformance.vue";
@@ -113,6 +114,11 @@ const router = createRouter({
     {
       path: "/CertificateGeneratorPDF",
       component: CertificateGeneratorPDF,
+    },
+
+    {
+      path: "/PsychogramGenerator",
+      component: PsychogramGenerator,
     },
 
     {

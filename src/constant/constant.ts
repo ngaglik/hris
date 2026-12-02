@@ -7,32 +7,32 @@ export const LAYOUT_ITEMS = [
     label: "Profile",
     key: "/Profile",
   },
-  {
-    label: "Performance Individu",
-    key: "/PerformanceIndividu",
-    children: [
-      {
-        label: "Dashboard",
-        key: "/DashboardPerformance",
-      },
-      {
-        label: "Entri Kinerja",
-        key: "/EntriKinerja",
-      },
-      {
-        label: "Rekap Kinerja",
-        key: "/RekapKinerja",
-      },
-      {
-        label: "Master Indikator",
-        key: "/MasterIndikator",
-      },
-      {
-        label: "Mapping Indikator",
-        key: "/MappingIndikator",
-      },
-    ],
-  },
+  // {
+  //   label: "Performance Individu",
+  //   key: "/PerformanceIndividu",
+  //   children: [
+  //     {
+  //       label: "Dashboard",
+  //       key: "/DashboardPerformance",
+  //     },
+  //     {
+  //       label: "Entri Kinerja",
+  //       key: "/EntriKinerja",
+  //     },
+  //     {
+  //       label: "Rekap Kinerja",
+  //       key: "/RekapKinerja",
+  //     },
+  //     {
+  //       label: "Master Indikator",
+  //       key: "/MasterIndikator",
+  //     },
+  //     {
+  //       label: "Mapping Indikator",
+  //       key: "/MappingIndikator",
+  //     },
+  //   ],
+  // },
   {
     label: "Administrator",
     key: "/administrator",
@@ -104,6 +104,10 @@ export const LAYOUT_ITEMS = [
           {
             label: "Generator Sertifikat",
             key: "/CertificateGeneratorPDF",
+          },
+          {
+            label: "Generator Skor Psikogram",
+            key: "/PsychogramGenerator",
           },
         ],
       },

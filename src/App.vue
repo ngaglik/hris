@@ -58,6 +58,8 @@
                         :options="layoutOptions"
                         :collapsed="false"
                         :collapsed-icon-size="20"
+                        :root-indent="14"
+                        :indent="12"
                         @update:value="handleMenuSelect"
                     />
                 </aside>
@@ -200,6 +202,10 @@
 
 .app-sidebar.collapsed {
     transform: translateX(-100%);
+}
+
+.app-sidebar :deep(.n-menu-item-content) {
+    padding-right: 10px !important;
 }
 
 .sidebar-menu-label {
