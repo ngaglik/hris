@@ -277,8 +277,12 @@ export default defineComponent({
       let url =
         `${Config.UrlBackend}/api/employee?` + `page=${page}&pageSize=${size}`;
 
-      if (isActiveFilter.value) {
+      if (isActiveFilter.value !== null) {
         url += `&isActive=${isActiveFilter.value.toString()}`;
+      } else {
+        // Filter status dikosongkan → default tampilkan pegawai aktif saja agar
+        // data lama/nonaktif tidak ikut muncul pada hasil pencarian.
+        url += `&isActive=true`;
       }
 
       if (employeeCategoryFilter.value) {
@@ -639,8 +643,8 @@ export default defineComponent({
 
     // table & pagination
     const handleInputSearch = () => {
-      fetchData(current.value);
-      showDropdown.value = !showDropdown.value;
+      current.value = 1;
+      fetchData(1);
     };
 
     // sampai di sini

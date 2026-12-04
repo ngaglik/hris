@@ -21,13 +21,17 @@
                     Download Excel
                 </n-button>
                 <n-input-group>
-                    <n-button type="primary"> Search </n-button>
+                    <n-button type="primary" @click="handleInputSearch">
+                        Search
+                    </n-button>
                     <n-input
                         :style="{ width: '50%' }"
                         v-model:value="inputSearch"
                         @keydown.enter="handleInputSearch"
                     />
-                    <n-button type="primary" ghost> Search </n-button>
+                    <n-button type="primary" ghost @click="handleInputSearch">
+                        Search
+                    </n-button>
                 </n-input-group>
                 <!-- ✅ FILTER KATEGORI -->
                 <n-input-group>
