@@ -81,6 +81,15 @@ export default defineComponent({
     }
     var employeeId = "";
     var orgId = auth.employee.organizationId;
+    const rawTags = auth.employee?.tags;
+    const employeeTags = Array.isArray(rawTags)
+      ? rawTags.map((t: any) => String(t).trim().toUpperCase())
+      : String(rawTags ?? "")
+          .split(",")
+          .map((t) => t.trim().toUpperCase())
+          .filter(Boolean);
+    const canSearchAllEmployees =
+      employeeTags.includes("OSDM") && employeeTags.includes("SPV");
     //  return auth.employee.id;
     //});
     setPermissions(auth.employee?.privilege ?? []);
@@ -98,8 +107,13 @@ export default defineComponent({
       }
       employeeLoading.value = true;
       try {
+        const searchParams = new URLSearchParams({ q: keyword });
+        if (!canSearchAllEmployees && orgId) {
+          searchParams.set("orgId", String(orgId));
+        }
+
         const response = await apiFetch(
-          `${Config.UrlBackend}/api/option/employee?orgId=${orgId}&q=${keyword}`,
+          `${Config.UrlBackend}/api/option/employee?${searchParams.toString()}`,
           {
             method: "GET",
           },
@@ -120,7 +134,7 @@ export default defineComponent({
     };
 
     const handleEmployeeSelect = (value: any, option: any) => {
-      employeeId = value;
+      employeeId = value ?? "";
       // formFilter.value.employee_id = label;
       // message.success(employeeId);
     };

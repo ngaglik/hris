@@ -2,7 +2,7 @@ import { defineComponent, ref, onMounted } from "vue";
 import { useMessage } from "naive-ui";
 import { Config, generalOptions, scheduleTypeStyle } from "@/constant/config";
 import { apiFetch } from "@/services/apiClient";
-import { getAuthData, logout } from "@/services/authService";
+import { getAuthData, logout, hasAllEmployeeTags } from "@/services/authService";
 import { can, setPermissions } from "@/services/authPermission";
 
 /* =====================================================
@@ -79,6 +79,8 @@ export default defineComponent({
     }
 
     var employeeId = auth.employee.id;
+    var orgId = auth.employee.organizationId;
+    const canSearchAllEmployees = hasAllEmployeeTags(auth.employee, ["OSDM", "SPV"]);
     //  return auth.employee.id;
     //});
     setPermissions(auth.employee?.privilege ?? []);
@@ -96,8 +98,13 @@ export default defineComponent({
       }
       employeeLoading.value = true;
       try {
+        const searchParams = new URLSearchParams({ q: keyword });
+        if (!canSearchAllEmployees && orgId) {
+          searchParams.set("orgId", String(orgId));
+        }
+
         const response = await apiFetch(
-          `${Config.UrlBackend}/api/option/employee?q=${keyword}`,
+          `${Config.UrlBackend}/api/option/employee?${searchParams.toString()}`,
           {
             method: "GET",
           },
@@ -118,7 +125,7 @@ export default defineComponent({
     };
 
     const handleEmployeeSelect = (value: any, option: any) => {
-      employeeId = value;
+      employeeId = value ?? auth.employee.id;
       // formFilter.value.employee_id = label;
       // message.success(employeeId);
     };

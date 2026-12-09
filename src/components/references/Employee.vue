@@ -131,49 +131,133 @@
                 </n-switch>
             </n-form-item>
             <n-form-item label="Kategori Pegawai" path="employee_category_id">
-                <n-select
-                    v-model:value="formData.employee_category_id"
-                    :options="employeeCategoryOptions"
-                    placeholder="Wajib diisi"
-                    clearable
-                />
+                <div
+                    class="grade-search-box"
+                    :class="{ 'is-focused': focusedField === 'employee_category_id' }"
+                >
+                    <n-select
+                        class="grade-search-select"
+                        v-model:value="formData.employee_category_id"
+                        :options="employeeCategoryOptions"
+                        :consistent-menu-width="false"
+                        :bordered="false"
+                        show-on-focus
+                        filterable
+                        clearable
+                        placeholder="Wajib diisi"
+                        @focus="focusedField = 'employee_category_id'"
+                        @blur="focusedField = null"
+                    />
+                </div>
             </n-form-item>
 
             <n-form-item label="Profesi" path="professional_id">
-                <n-select
-                    v-model:value="formData.professional_id"
-                    :options="professionalOptions"
-                    placeholder="Wajib diisi"
-                    clearable
-                />
+                <div
+                    class="grade-search-box"
+                    :class="{ 'is-focused': focusedField === 'professional_id' }"
+                >
+                    <n-select
+                        class="grade-search-select"
+                        v-model:value="formData.professional_id"
+                        :options="professionalOptions"
+                        :consistent-menu-width="false"
+                        :bordered="false"
+                        show-on-focus
+                        filterable
+                        clearable
+                        placeholder="Wajib diisi"
+                        @focus="focusedField = 'professional_id'"
+                        @blur="focusedField = null"
+                    />
+                </div>
             </n-form-item>
 
             <n-form-item label="Fungsional">
-                <n-select
-                    v-model:value="formData.functional_id"
-                    :options="functionalOptions"
-                    placeholder=""
-                    clearable
-                />
+                <div
+                    class="grade-search-box"
+                    :class="{ 'is-focused': focusedField === 'functional_id' }"
+                >
+                    <n-select
+                        class="grade-search-select"
+                        v-model:value="formData.functional_id"
+                        :options="functionalOptions"
+                        :consistent-menu-width="false"
+                        :bordered="false"
+                        show-on-focus
+                        filterable
+                        clearable
+                        placeholder=""
+                        @focus="focusedField = 'functional_id'"
+                        @blur="focusedField = null"
+                    />
+                </div>
             </n-form-item>
 
-            <n-form-item label="Unit kerja" path="organization_id">
-                <n-select
-                    v-model:value="formData.organization_id"
-                    :options="organizationOptions"
-                    @update:value="onOrganizationChange"
-                    placeholder="Wajib diisi"
-                    clearable
-                />
+            <n-form-item label="Grade">
+                <div
+                    class="grade-search-box"
+                    :class="{ 'is-focused': focusedField === 'grade_id' }"
+                >
+                    <n-select
+                        ref="gradeSelectRef"
+                        class="grade-search-select"
+                        v-model:value="formData.grade_id"
+                        :options="gradeOptions"
+                        :loading="gradeLoading"
+                        :filter="filterGradeOption"
+                        :consistent-menu-width="false"
+                        :bordered="false"
+                        show-on-focus
+                        filterable
+                        clearable
+                        placeholder="Cari Kode / Nama Grade"
+                        @focus="focusedField = 'grade_id'"
+                        @blur="focusedField = null"
+                    />
+                </div>
+            </n-form-item>
+
+            <n-form-item label="Unit Kerja" path="organization_id">
+                <div
+                    class="grade-search-box"
+                    :class="{ 'is-focused': focusedField === 'organization_id' }"
+                >
+                    <n-select
+                        class="grade-search-select"
+                        v-model:value="formData.organization_id"
+                        :options="organizationOptions"
+                        :consistent-menu-width="false"
+                        :bordered="false"
+                        show-on-focus
+                        filterable
+                        clearable
+                        placeholder="Wajib diisi"
+                        @update:value="onOrganizationChange"
+                        @focus="focusedField = 'organization_id'"
+                        @blur="focusedField = null"
+                    />
+                </div>
             </n-form-item>
 
             <n-form-item label="Jabatan">
-                <n-select
-                    v-model:value="formData.position_id"
-                    :options="positionOptions"
-                    placeholder=""
-                    clearable
-                />
+                <div
+                    class="grade-search-box"
+                    :class="{ 'is-focused': focusedField === 'position_id' }"
+                >
+                    <n-select
+                        class="grade-search-select"
+                        v-model:value="formData.position_id"
+                        :options="positionOptions"
+                        :consistent-menu-width="false"
+                        :bordered="false"
+                        show-on-focus
+                        filterable
+                        clearable
+                        placeholder=""
+                        @focus="focusedField = 'position_id'"
+                        @blur="focusedField = null"
+                    />
+                </div>
             </n-form-item>
             <n-form-item label="Tags" path="tags">
                 <n-select
@@ -196,3 +280,73 @@
     </n-modal>
 </template>
 <script src="./Employee.ts" />
+<style scoped>
+.grade-search-box {
+    display: flex;
+    align-items: center;
+    width: 100%;
+    background-color: #ffffff;
+    border: 1px solid #e0e0e6;
+    border-radius: 9999px;
+    box-shadow: none;
+    transition: border-color 0.2s ease;
+}
+
+.grade-search-box:hover,
+.grade-search-box.is-focused {
+    border-color: #18a058;
+    box-shadow: none;
+}
+
+.grade-search-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding-left: 14px;
+    color: #9ca3af;
+    cursor: text;
+    flex-shrink: 0;
+}
+
+.grade-search-select {
+    flex: 1;
+    min-width: 0;
+}
+
+.grade-search-select :deep(.n-base-selection),
+.grade-search-select :deep(.n-base-selection-label) {
+    background-color: transparent !important;
+    box-shadow: none !important;
+}
+
+.grade-search-select :deep(.n-base-selection__border),
+.grade-search-select :deep(.n-base-selection__state-border) {
+    display: none !important;
+}
+
+.grade-search-divider {
+    width: 1px;
+    height: 18px;
+    background-color: #e5e7eb;
+    flex-shrink: 0;
+}
+
+.grade-search-btn {
+    border: none;
+    background: transparent;
+    color: #18a058;
+    font-weight: 500;
+    font-size: 14px;
+    padding: 0 16px;
+    height: 34px;
+    cursor: pointer;
+    flex-shrink: 0;
+    border-radius: 0 9999px 9999px 0;
+    transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.grade-search-btn:hover {
+    background-color: rgba(24, 160, 88, 0.06);
+    color: #0e7a43;
+}
+</style>
