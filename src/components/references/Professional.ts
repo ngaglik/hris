@@ -49,18 +49,19 @@ export default defineComponent({
 
     const formData = ref({
       id: '',
-      name: ''
+      name: '',
+      grade: ''
     })
 
     const openAddModal = () => {
       isEditMode.value = false
-      formData.value = { id: '', name: '' }
+      formData.value = { id: '', name: '', grade: '' }
       isModalOpen.value = true
     }
 
     const openEditModal = (row: any) => {
       isEditMode.value = true
-      formData.value = { id: row.id ?? '', name: row.name ?? '' }
+      formData.value = { id: row.id ?? '', name: row.name ?? '', grade: row.grade ?? '' }
       isModalOpen.value = true
     }
 
@@ -93,7 +94,7 @@ export default defineComponent({
         const response = await apiFetch(url, {
           method: isEditMode.value ? "PUT" : "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ id: formData.value.id, name: formData.value.name })
+          body: JSON.stringify({ id: formData.value.id, name: formData.value.name, grade: formData.value.grade })
         })
 
         const result = await response.json().catch(() => ({}))
@@ -151,6 +152,7 @@ export default defineComponent({
     const columns = [
       { title: 'Id', key: 'id', width: 140 },
       { title: 'Nama', key: 'name' },
+      { title: 'Grade', key: 'grade', width: 140 },
       {
         title: 'Aksi',
         key: 'actions',

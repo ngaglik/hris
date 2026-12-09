@@ -37,6 +37,9 @@
         <n-form-item label="Nama">
           <n-input v-model:value="formData.name" placeholder="Nama jabatan profesi" />
         </n-form-item> 
+        <n-form-item label="Grade">
+          <n-input v-model:value="formData.grade" placeholder="Grade jabatan profesi" />
+        </n-form-item>
         </n-form>      
       <n-space horizontal>
         <n-button @click="closeModal">Batal</n-button>
