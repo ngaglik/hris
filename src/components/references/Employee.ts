@@ -1,5 +1,6 @@
 import { onMounted, defineComponent, ref, computed, h } from "vue";
 import { useMessage, useDialog, NButton } from "naive-ui";
+import { SearchOutline } from "@vicons/ionicons5";
 import { Config } from "@/constant/config";
 import { apiFetch } from "@/services/apiClient";
 import { getAuthData, saveAuthData, logout } from "@/services/authService";
@@ -12,6 +13,7 @@ export default defineComponent({
   components: {
     selectTree,
     UserProfile,
+    SearchOutline,
   },
   setup() {
     const dialog = useDialog();
@@ -68,6 +70,62 @@ export default defineComponent({
       } catch {
         /* silent */
       }
+    };
+
+    const gradeOptions = ref<any[]>([]);
+    const gradeLoading = ref(false);
+    const gradeSelectRef = ref<any>(null);
+    const focusedField = ref<string | null>(null);
+    const isGradeFocused = computed(() => focusedField.value === "grade_id");
+    const focusGradeSearch = () => {
+      gradeSelectRef.value?.focusInput?.();
+      gradeSelectRef.value?.focus?.();
+    };
+    const handleGradeSearchClick = async () => {
+      await fetchGradeOptions();
+      focusGradeSearch();
+    };
+    const fetchGradeOptions = async () => {
+      gradeLoading.value = true;
+      try {
+        const res = (await apiFetch(
+          `${Config.UrlBackend}/api/option/grade`,
+          { method: "GET" },
+        )) as Response;
+        if (!res || !res.ok) return;
+        const result = await res.json();
+        gradeOptions.value = (result.data || result).map((item: any) => ({
+          label: `${item.grade_id} - ${item.grade_name}`,
+          value: item.id,
+          grade_id: item.grade_id,
+          grade_name: item.grade_name,
+          grade_level: item.grade_level,
+        }));
+      } catch (error) {
+        console.error(error);
+        message.error("Gagal memuat data grade jabatan");
+      } finally {
+        gradeLoading.value = false;
+      }
+    };
+    const filterGradeOption = (pattern: string, option: any) => {
+      const q = pattern.trim().toLowerCase();
+      if (!q) return true;
+      return (
+        String(option.grade_id ?? "").toLowerCase().includes(q) ||
+        String(option.grade_name ?? "").toLowerCase().includes(q) ||
+        String(option.label ?? "").toLowerCase().includes(q)
+      );
+    };
+    const getGradeLabel = (row: any) => {
+      if (row?.grade_code && row?.grade_name) {
+        return `${row.grade_code} - ${row.grade_name}`;
+      }
+      if (row?.grade_id == null) return "-";
+      const option = gradeOptions.value.find(
+        (o) => String(o.value) === String(row.grade_id),
+      );
+      return option?.label ?? "-";
     };
 
     const personOptions = ref<any[]>([]);
@@ -377,6 +435,10 @@ export default defineComponent({
           row.professional_name ?? getProfessionalLabel(row.professional_id),
       },
       {
+        header: "Grade Jabatan",
+        get: (row) => getGradeLabel(row),
+      },
+      {
         header: "Unit Kerja",
         get: (row) =>
           row.organization_name ?? getOrganizationLabel(row.organization_id),
@@ -459,6 +521,7 @@ export default defineComponent({
       organization_id: "",
       position_id: null,
       functional_id: null,
+      grade_id: null as number | null,
       address: "",
       tags: "",
       is_active: true, // default aktif
@@ -523,6 +586,7 @@ export default defineComponent({
         organization_id: "",
         position_id: null,
         functional_id: null,
+        grade_id: null,
         address: "",
         tags: "",
         is_active: true, // default aktif
@@ -537,8 +601,29 @@ export default defineComponent({
 
       fetchPositionOptions(row.organization_id);
 
+      const parsedGradeId =
+        row.grade_id != null && row.grade_id !== ""
+          ? Number(row.grade_id)
+          : null;
+
+      if (
+        parsedGradeId != null &&
+        row.grade_code &&
+        row.grade_name &&
+        !gradeOptions.value.some((o) => Number(o.value) === parsedGradeId)
+      ) {
+        gradeOptions.value.push({
+          label: `${row.grade_code} - ${row.grade_name}`,
+          value: parsedGradeId,
+          grade_id: row.grade_code,
+          grade_name: row.grade_name,
+          grade_level: row.grade_level,
+        });
+      }
+
       formData.value = {
         ...row,
+        grade_id: parsedGradeId,
         // ✅ STRING → ARRAY
         tags: row.tags ? String(row.tags).split(",") : [],
         is_active: !!row.is_active,
@@ -805,6 +890,11 @@ export default defineComponent({
         render: (row: any) => getProfessionalLabel(row.professional_id),
       },
       {
+        title: "Grade Jabatan",
+        key: "grade_name",
+        render: (row: any) => getGradeLabel(row),
+      },
+      {
         title: "Unit kerja",
         key: "organization_name",
         render: (row: any) => getOrganizationLabel(row.organization_id),
@@ -838,6 +928,7 @@ export default defineComponent({
       fetchOrganizationOptions();
       fetchProfessionalOptions();
       fetchFunctionalOptions();
+      fetchGradeOptions();
       fetchTagOptions();
       fetchPositionOptions(organizationId);
       fetchData(current.value);
@@ -895,6 +986,15 @@ export default defineComponent({
       fetchTagOptions,
       fetchFunctionalOptions,
       functionalOptions,
+      gradeOptions,
+      gradeLoading,
+      gradeSelectRef,
+      focusedField,
+      isGradeFocused,
+      fetchGradeOptions,
+      filterGradeOption,
+      focusGradeSearch,
+      handleGradeSearchClick,
     };
   },
 });
