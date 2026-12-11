@@ -2,7 +2,12 @@ import { defineComponent, ref, onMounted, computed } from "vue";
 import { useMessage, DataTableColumns } from "naive-ui";
 import { Config, generalOptions } from "@/constant/config";
 import { apiFetch } from "@/services/apiClient";
-import { getAuthData, logout, hasAllEmployeeTags } from "@/services/authService";
+import {
+  getAuthData,
+  logout,
+  getEmployeeSearchScope,
+  getDefaultEmployeeOption,
+} from "@/services/authService";
 import { can, setPermissions } from "@/services/authPermission";
 
 /* ======================================================
@@ -83,26 +88,29 @@ export default defineComponent({
     }
     var employeeId = auth.employee.id;
     var orgId = auth.employee.organizationId;
-    const canSearchAllEmployees = hasAllEmployeeTags(auth.employee, ["OSDM", "SPV"]);
+    const { canSearchOther, canSearchAll } = getEmployeeSearchScope(auth.employee);
+    const defaultEmployeeOption = getDefaultEmployeeOption(auth.employee);
+    formFilter.value.employee_id = auth.employee.id;
     //  return auth.employee.id;
     //});
     setPermissions(auth.employee?.privilege ?? []);
 
-    const employeeOptions = ref<any[]>([]);
+    const employeeOptions = ref<any[]>([defaultEmployeeOption]);
     const employeeLoading = ref(false);
 
     const handleInputSearchEmployee = async (keyword?: string) => {
-      // reset list setiap karakter diketik
-      employeeOptions.value = [];
+      if (!canSearchOther) return;
 
       // validasi minimal 2 karakter
       if (!keyword || keyword.length < 2) {
+        employeeOptions.value = [defaultEmployeeOption];
         return;
       }
+      employeeOptions.value = [];
       employeeLoading.value = true;
       try {
         const searchParams = new URLSearchParams({ q: keyword });
-        if (!canSearchAllEmployees && orgId) {
+        if (!canSearchAll && orgId) {
           searchParams.set("orgId", String(orgId));
         }
 
@@ -128,9 +136,13 @@ export default defineComponent({
     };
 
     const handleEmployeeSelect = (value: any, option: any) => {
-      employeeId = value ?? auth.employee.id;
-      // formFilter.value.employee_id = label;
-      // message.success(employeeId);
+      if (!canSearchOther || value == null || value === "") {
+        employeeId = auth.employee.id;
+        formFilter.value.employee_id = auth.employee.id;
+        employeeOptions.value = [defaultEmployeeOption];
+        return;
+      }
+      employeeId = value;
     };
 
     /* ===============================
@@ -344,6 +356,7 @@ export default defineComponent({
       handleInputSearchEmployee,
       employeeOptions,
       employeeLoading,
+      canSearchOther,
       can,
     };
   },

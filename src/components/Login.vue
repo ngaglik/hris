@@ -58,6 +58,7 @@
 import { ref } from "vue";
 import { FormInst, useMessage } from "naive-ui";
 import { Config } from "@/constant/config";
+import logoRspaw from "../../assets/logo-rspaw.png";
 
 // =====================
 // Emits
@@ -152,5 +153,16 @@ const submit = async () => {
     display: flex;
     justify-content: center;
     align-items: center;
+}
+
+.login-logo {
+    margin-bottom: 12px;
+}
+
+.login-logo img {
+    max-width: 220px;
+    width: 100%;
+    height: auto;
+    display: block;
 }
 </style>

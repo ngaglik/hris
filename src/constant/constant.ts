@@ -80,7 +80,7 @@ export const LAYOUT_ITEMS = [
             key: "/professional",
           },
           {
-            label: "Status kepegawaian",
+            label: "Status Kepegawaian",
             key: "/EmployeeCategory",
           },
           {

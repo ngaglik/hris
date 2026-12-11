@@ -95,9 +95,9 @@ export default defineComponent({
         if (!res || !res.ok) return;
         const result = await res.json();
         gradeOptions.value = (result.data || result).map((item: any) => ({
-          label: `${item.grade_id} - ${item.grade_name}`,
+          label: `${item.grade_code} - ${item.grade_name}`,
           value: item.id,
-          grade_id: item.grade_id,
+          grade_code: item.grade_code,
           grade_name: item.grade_name,
           grade_level: item.grade_level,
         }));
@@ -112,7 +112,7 @@ export default defineComponent({
       const q = pattern.trim().toLowerCase();
       if (!q) return true;
       return (
-        String(option.grade_id ?? "").toLowerCase().includes(q) ||
+        String(option.grade_code ?? "").toLowerCase().includes(q) ||
         String(option.grade_name ?? "").toLowerCase().includes(q) ||
         String(option.label ?? "").toLowerCase().includes(q)
       );
@@ -615,7 +615,7 @@ export default defineComponent({
         gradeOptions.value.push({
           label: `${row.grade_code} - ${row.grade_name}`,
           value: parsedGradeId,
-          grade_id: row.grade_code,
+          grade_code: row.grade_code,
           grade_name: row.grade_name,
           grade_level: row.grade_level,
         });

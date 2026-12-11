@@ -214,7 +214,7 @@
                         show-on-focus
                         filterable
                         clearable
-                        placeholder="Cari Kode / Nama Grade"
+                        placeholder="Cari Kode / Nama"
                         @focus="focusedField = 'grade_id'"
                         @blur="focusedField = null"
                     />

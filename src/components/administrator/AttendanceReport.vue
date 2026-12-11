@@ -34,9 +34,11 @@
                         v-model:value="formFilter.employee_id"
                         :options="employeeOptions"
                         :loading="employeeLoading"
-                        filterable
+                        :disabled="!canSearchOther"
+                        :filterable="canSearchOther"
+                        :clearable="canSearchOther"
+                        :consistent-menu-width="false"
                         remote
-                        clearable
                         placeholder="Cari nama..."
                         @search="handleInputSearchEmployee"
                         @update:value="handleEmployeeSelect"
@@ -51,9 +53,10 @@
                     <n-select
                         v-model:value="employeeCategoryFilter"
                         :options="employeeCategoryOptions"
+                        :consistent-menu-width="false"
                         placeholder="Filter kategori pegawai"
                         clearable
-                        style="width: 120px"
+                        style="width: 180px"
                         @update:value="handleCategoryFilter"
                     />
                 </n-input-group>

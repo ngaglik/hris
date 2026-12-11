@@ -2,7 +2,12 @@ import { defineComponent, ref, onMounted, computed } from "vue";
 import { useMessage, DataTableColumns } from "naive-ui";
 import { Config, generalOptions } from "@/constant/config";
 import { apiFetch } from "@/services/apiClient";
-import { getAuthData, logout } from "@/services/authService";
+import {
+  getAuthData,
+  logout,
+  getEmployeeSearchScope,
+  getDefaultEmployeeOption,
+} from "@/services/authService";
 import { can, setPermissions } from "@/services/authPermission";
 import * as XLSX from "xlsx";
 
@@ -12,7 +17,10 @@ import * as XLSX from "xlsx";
 
 interface AttendanceSummaryRow {
   employee_id: number;
+  national_employee_id_number?: string | null;
+  front_title?: string | null;
   employee_name: string;
+  end_title?: string | null;
 
   total_workday: number;
   total_present: number;
@@ -64,7 +72,7 @@ export default defineComponent({
     const formFilter = ref({
       year: new Date().getFullYear(),
       month: new Date().getMonth() + 1,
-      employee_id: "",
+      employee_id: null as any,
     });
 
     /* ===============================
@@ -79,25 +87,23 @@ export default defineComponent({
       message.error("Session expired");
       return null;
     }
-    var employeeId = "";
+    const { canSearchOther, canSearchAll } = getEmployeeSearchScope(auth.employee);
+    const defaultEmployeeOption = getDefaultEmployeeOption(auth.employee);
+    var employeeId: any = canSearchOther ? "" : auth.employee.id;
     var orgId = auth.employee.organizationId;
-    const rawTags = auth.employee?.tags;
-    const employeeTags = Array.isArray(rawTags)
-      ? rawTags.map((t: any) => String(t).trim().toUpperCase())
-      : String(rawTags ?? "")
-          .split(",")
-          .map((t) => t.trim().toUpperCase())
-          .filter(Boolean);
-    const canSearchAllEmployees =
-      employeeTags.includes("OSDM") && employeeTags.includes("SPV");
+    if (!canSearchOther) {
+      formFilter.value.employee_id = auth.employee.id;
+    }
     //  return auth.employee.id;
     //});
     setPermissions(auth.employee?.privilege ?? []);
 
-    const employeeOptions = ref<any[]>([]);
+    const employeeOptions = ref<any[]>(canSearchOther ? [] : [defaultEmployeeOption]);
     const employeeLoading = ref(false);
 
     const handleInputSearchEmployee = async (keyword?: string) => {
+      if (!canSearchOther) return;
+
       // reset list setiap karakter diketik
       employeeOptions.value = [];
 
@@ -108,7 +114,7 @@ export default defineComponent({
       employeeLoading.value = true;
       try {
         const searchParams = new URLSearchParams({ q: keyword });
-        if (!canSearchAllEmployees && orgId) {
+        if (!canSearchAll && orgId) {
           searchParams.set("orgId", String(orgId));
         }
 
@@ -134,9 +140,13 @@ export default defineComponent({
     };
 
     const handleEmployeeSelect = (value: any, option: any) => {
+      if (!canSearchOther) {
+        employeeId = auth.employee.id;
+        formFilter.value.employee_id = auth.employee.id;
+        employeeOptions.value = [defaultEmployeeOption];
+        return;
+      }
       employeeId = value ?? "";
-      // formFilter.value.employee_id = label;
-      // message.success(employeeId);
     };
 
     const employeeCategoryFilter = ref<number | null>(null);
@@ -244,78 +254,117 @@ export default defineComponent({
        TABLE COLUMNS
     =============================== */
 
+    const toCapitalizeWords = (value?: string | null) => {
+      if (!value) return "";
+      return value
+        .trim()
+        .split(/\s+/)
+        .map((word) =>
+          word
+            .split("-")
+            .map((part) =>
+              part
+                ? part.charAt(0).toUpperCase() + part.slice(1).toLowerCase()
+                : "",
+            )
+            .join("-"),
+        )
+        .join(" ");
+    };
+
+    const formatEmployeeFullName = (row: AttendanceSummaryRow) => {
+      const frontRaw = row.front_title?.trim();
+      const front = frontRaw ? `${frontRaw.replace(/\.$/, "")}.` : "";
+      const name = toCapitalizeWords(row.employee_name);
+      const endRaw = row.end_title?.trim();
+      const end = endRaw ? `, ${endRaw}` : "";
+      return [front, name].filter(Boolean).join(" ") + end;
+    };
+
     const columns: DataTableColumns<AttendanceSummaryRow> = [
       {
-        title: "Id Pegawai",
+        title: "Id",
         key: "employee_id",
         align: "center",
-        width: 20,
+        width: 40,
+      },
+      {
+        title: "Id Pegawai",
+        key: "national_employee_id_number",
+        align: "center",
+        width: 120,
+        render(row) {
+          return row.national_employee_id_number || "-";
+        },
       },
       {
         title: "Nama",
         key: "employee_name",
-        align: "center",
-        width: 120,
+        align: "left",
+        width: 150,
+        render(row) {
+          return formatEmployeeFullName(row);
+        },
       },
       {
         title: "Total hari kerja",
         key: "total_workday",
         align: "center",
-        width: 40,
+        width: 50,
       },
       {
         title: "Total kehadiran",
         key: "total_present",
         align: "center",
-        width: 40,
+        width: 50,
       },
       {
         title: "Total alpha",
         key: "total_alpha",
         align: "center",
-        width: 40,
+        width: 50,
       },
       {
         title: "Total tidak checkin",
         key: "total_no_checkin",
         align: "center",
-        width: 40,
+        width: 50,
       },
       {
         title: "Total tidak checkout",
         key: "total_no_checkout",
         align: "center",
-        width: 40,
+        width: 50,
       },
       {
         title: "Total terlambat",
         key: "total_late",
         align: "center",
-        width: 40,
+        width: 50,
       },
       {
         title: "Total durasi terlambat",
         key: "total_late_duration",
         align: "center",
-        width: 40,
+        width: 50,
       },
       {
         title: "Total pulang awal",
         key: "total_early_leave",
         align: "center",
-        width: 40,
+        width: 50,
       },
       {
         title: "Total durasi pulang awal",
         key: "total_early_leave_duration",
         align: "center",
-        width: 40,
+        width: 50,
       },
       {
         title: "Total Verifikasi",
         key: "total_verification_value",
         align: "center",
-        width: 40,
+        width: 50,
         render(row) {
           return row.total_verification_value ?? 0;
         },
@@ -324,19 +373,19 @@ export default defineComponent({
         title: "Total pelanggaran",
         key: "total_violation",
         align: "center",
-        width: 40,
+        width: 50,
       },
       {
         title: "Rata kehadiran",
         key: "attendance_rate",
         align: "center",
-        width: 40,
+        width: 50,
       },
       {
         title: "Kedisiplinan",
         key: "discipline_score",
         align: "center",
-        width: 40,
+        width: 50,
       },
     ];
 
@@ -360,8 +409,9 @@ export default defineComponent({
       }
 
       const rows = tableData.value.map((row) => ({
-        "Id Pegawai": row.employee_id,
-        Nama: row.employee_name,
+        Id: row.employee_id,
+        "Id Pegawai": row.national_employee_id_number ?? "",
+        Nama: formatEmployeeFullName(row),
         "Total Hari Kerja": row.total_workday ?? 0,
         "Total Kehadiran": row.total_present ?? 0,
         "Total Alpha": row.total_alpha ?? 0,
@@ -414,6 +464,7 @@ export default defineComponent({
       handleInputSearchEmployee,
       employeeOptions,
       employeeLoading,
+      canSearchOther,
       can,
       employeeCategoryFilter,
       employeeCategoryOptions,

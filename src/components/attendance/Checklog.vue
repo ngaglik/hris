@@ -29,13 +29,15 @@
             <n-form-item label="Pegawai">
                 <n-input-group>
                     <n-select
-                        :style="{ width: '100%' }"
+                        :style="{ width: '220px' }"
                         v-model:value="formFilter.employee_id"
                         :options="employeeOptions"
                         :loading="employeeLoading"
-                        filterable
+                        :disabled="!canSearchOther"
+                        :filterable="canSearchOther"
+                        :clearable="canSearchOther"
+                        :consistent-menu-width="false"
                         remote
-                        clearable
                         placeholder="Cari nama..."
                         @search="handleInputSearchEmployee"
                         @update:value="handleEmployeeSelect"
